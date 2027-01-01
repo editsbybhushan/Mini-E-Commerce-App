@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mini E-Commerce Store</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, sans-serif; }
+    body { background: #0f172a; color: #f8fafc; }
+    header { background: #1e293b; padding: 1rem 5%; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #334155; position: sticky; top: 0; }
+    header h1 { color: #38bdf8; font-size: 1.35rem; }
+    .cart-btn { background: #38bdf8; color: #0f172a; border: none; padding: 0.55rem 1.1rem; border-radius: 8px; font-weight: 600; cursor: pointer; }
+    .container { max-width: 1100px; margin: 2rem auto; padding: 0 5%; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1.25rem; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 14px; padding: 1.25rem; display: flex; flex-direction: column; justify-content: space-between; }
+    .emoji { font-size: 2.5rem; margin-bottom: 0.75rem; }
+    .price { color: #38bdf8; font-size: 1.2rem; font-weight: 700; margin: 0.5rem 0 1rem; }
+    .add-btn { background: #334155; color: #fff; border: none; padding: 0.65rem; border-radius: 8px; cursor: pointer; font-weight: 600; }
+    .add-btn:hover { background: #38bdf8; color: #0f172a; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: none; justify-content: center; align-items: center; padding: 1rem; }
+    .modal { background: #1e293b; border: 1px solid #334155; width: 100%; max-width: 440px; border-radius: 16px; padding: 1.5rem; }
+    .modal h2 { margin-bottom: 1rem; color: #38bdf8; }
+    .cart-item { display: flex; justify-content: space-between; padding: 0.6rem 0; border-bottom: 1px solid #334155; }
+    .total { display: flex; justify-content: space-between; font-size: 1.2rem; font-weight: 700; margin: 1rem 0; }
+    .modal-actions { display: flex; gap: 0.75rem; }
+    .close-btn { flex: 1; background: #334155; color: #fff; border: none; padding: 0.7rem; border-radius: 8px; cursor: pointer; }
+    .checkout-btn { flex: 1; background: #10b981; color: #064e3b; border: none; padding: 0.7rem; border-radius: 8px; font-weight: 700; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>TechGear Store</h1>
+    <button class="cart-btn" id="openCartBtn">Cart (<span id="cartCount">0</span>)</button>
+  </header>
+
+  <main class="container">
+    <div class="grid" id="productGrid"></div>
+  </main>
+
+  <div class="modal-backdrop" id="cartModal">
+    <div class="modal">
+      <h2>Checkout Preview</h2>
+      <div id="cartItems"></div>
+      <div class="total">
+        <span>Total:</span>
+        <span id="cartTotal">₹0</span>
+      </div>
+      <div class="modal-actions">
+        <button class="close-btn" id="closeCartBtn">Close</button>
+        <button class="checkout-btn" id="placeOrderBtn">Place Order</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const products = [
+      { id: 1, name: 'Mechanical Keyboard', price: 2499, icon: '⌨️' },
+      { id: 2, name: 'Wireless Mouse', price: 899, icon: '🖱️' },
+      { id: 3, name: 'Studio Headphones', price: 3299, icon: '🎧' },
+      { id: 4, name: 'USB-C Hub', price: 1199, icon: '🔌' }
+    ];
+
+    let cart = [];
+    const productGrid = document.getElementById('productGrid');
+    const cartCount = document.getElementById('cartCount');
+    const cartModal = document.getElementById('cartModal');
+    const cartItems = document.getElementById('cartItems');
+    const cartTotal = document.getElementById('cartTotal');
+
+    productGrid.innerHTML = products.map(p => `
+      <div class="card">
+        <div>
+          <div class="emoji">${p.icon}</div>
+          <h3>${p.name}</h3>
+          <div class="price">₹${p.price.toLocaleString('en-IN')}</div>
+        </div>
+        <button class="add-btn" onclick="addToCart(${p.id})">Add to Cart</button>
+      </div>
+    `).join('');
+
+    window.addToCart = (id) => {
+      const item = products.find(p => p.id === id);
+      cart.push(item);
+      cartCount.textContent = cart.length;
+    };
+
+    document.getElementById('openCartBtn').addEventListener('click', () => {
+      if (cart.length === 0) {
+        cartItems.innerHTML = '<p style="color:#94a3b8; margin-bottom:1rem;">Your cart is empty.</p>';
+        cartTotal.textContent = '₹0';
+      } else {
+        cartItems.innerHTML = cart.map(item => `
+          <div class="cart-item">
+            <span>${item.name}</span>
+            <span>₹${item.price.toLocaleString('en-IN')}</span>
+          </div>
+        `).join('');
+        const sum = cart.reduce((acc, item) => acc + item.price, 0);
+        cartTotal.textContent = `₹${sum.toLocaleString('en-IN')}`;
+      }
+      cartModal.style.display = 'flex';
+    });
+
+    document.getElementById('closeCartBtn').addEventListener('click', () => {
+      cartModal.style.display = 'none';
+    });
+
+    document.getElementById('placeOrderBtn').addEventListener('click', () => {
+      if (cart.length === 0) return alert('Add at least one item first!');
+      alert('Order placed successfully! (Preview Checkout)');
+      cart = [];
+      cartCount.textContent = '0';
+      cartModal.style.display = 'none';
+    });
+  </script>
+</body>
+</html>
